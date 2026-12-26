@@ -48,11 +48,11 @@ export const QR_PNG_PATH = path.join(DATA_DIR, 'voidx-qr.png');
 
 export const QUESTIONS_DIR = resolvePath(process.env.QUESTIONS_DIR, BOT_DIR)
   || findFirstExistingDir([
-    path.join(PARENT_ROOT_DIR, 'Final Exam Qustions'),
     path.join(BOT_DIR, 'Final Exam Qustions'),
+    path.join(PARENT_ROOT_DIR, 'Final Exam Qustions'),
     path.resolve('V:', 'Code Project', 'SBI Blance API', 'Final Exam Qustions'),
   ])
-  || path.join(PARENT_ROOT_DIR, 'Final Exam Qustions');
+  || path.join(BOT_DIR, 'Final Exam Qustions');
 
 export const config = {
   bot: BOT,
