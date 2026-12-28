@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { QuestionLibrary, extractClassNumber, normalizeKey, ordinalForNumber } from '../src/questions.js';
 import { COMMANDS, introMessage, classMessage, helpMessage, pyqUsageMessage } from '../src/replies.js';
+import { VoidXBot } from '../src/bot.js';
 import { config } from '../src/config.js';
 
 test('class number parsing and ordinals', () => {
@@ -90,8 +91,8 @@ test('intro is short, English, and points to .help instead of listing commands',
   const intro = introMessage({ classes: 12, subjects: 106, pdfs: 644 });
   assert.match(intro, /Hello/);
   assert.match(intro, /I am \*VOID-X\*, a bot by \*N1LUX\*/);
-  assert.match(intro, /1\.0\.0/);
-  assert.match(intro, /VOIDX-V1\.0\.0-N1LUX/);
+  assert.match(intro, /1\.1\.0/);
+  assert.match(intro, /VOIDX-V1\.1\.0-N1LUX/);
   assert.match(intro, /send \*.help\*/);
   assert.ok(!intro.includes('.class'));
   assert.ok(!intro.includes('.pyq'));
@@ -108,4 +109,37 @@ test('help lists all commands with usage and examples', () => {
   assert.match(help, /class number only/);
   assert.match(pyqUsageMessage(), /\.pyq <class> <year> all/);
   assert.match(classMessage([{ number: 12, subjects: 30, pdfs: 100 }]), /\*12\*/);
+  assert.match(help, /VOID-X Bot v1\.1\.0/);
+});
+
+test('bot ignores plain messages and replies only to dot commands', async () => {
+  const sent = [];
+  const silentLogger = { info() {}, error() {}, debug() {}, warn() {}, child() { return this; } };
+  const bot = new VoidXBot({
+    config,
+    library: new QuestionLibrary(config.questionsDir),
+    logger: silentLogger,
+  });
+  bot.status = 'connected';
+  bot.socket = {
+    sendMessage: async (_jid, payload) => {
+      sent.push(payload.text || payload.caption || 'document');
+      return { key: { id: `test-${sent.length}` } };
+    },
+  };
+
+  const incoming = text => ({
+    key: { remoteJid: '123@s.whatsapp.net', fromMe: false, id: `msg-${Math.random()}` },
+    message: { conversation: text },
+  });
+
+  await bot._handleMessage(incoming('Hi'));
+  await bot._handleMessage(incoming('Hello bot'));
+  await bot._handleMessage(incoming('12 2026 Physics'));
+  assert.equal(sent.length, 0, 'plain messages must produce no reply');
+
+  await bot._handleMessage(incoming('.help'));
+  assert.equal(sent.length, 2, 'intro + help for .help');
+  assert.match(sent[0], /VOIDX-V1\.1\.0-N1LUX/);
+  assert.match(sent[1], /Command Reference/);
 });
