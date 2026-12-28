@@ -27,7 +27,7 @@ export function introMessage(stats = {}) {
 
 export function helpMessage() {
   return [
-    `📜 *${BOT.name} Bot — Command Reference*`,
+    `📜 *${BOT.name} Bot v${BOT.version} — Command Reference*`,
     '',
     ...COMMANDS.map(item => `• *${item.usage}* — ${item.desc}`),
     '',
