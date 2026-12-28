@@ -34,15 +34,19 @@ if command -v systemctl >/dev/null 2>&1; then
   cp "$APP_DIR/deploy/void-x.service" /etc/systemd/system/void-x.service
   systemctl daemon-reload
   systemctl enable void-x >/dev/null 2>&1 || true
-  pkill -f "node src/index.js" 2>/dev/null || true
-  systemctl restart void-x
+  # Stop service and free port 3001 from any stale nohup process before starting
+  systemctl stop void-x 2>/dev/null || true
+  sudo fuser -k 3001/tcp 2>/dev/null || true
+  pkill -9 -f "src/index.js" 2>/dev/null || true
+  systemctl start void-x
   echo "==> Service status"
   systemctl status void-x --no-pager -n 15 || true
   echo "==> Recent logs"
   journalctl -u void-x -n 20 --no-pager || true
 else
   echo "==> Starting background restart loop (no systemd)"
-  pkill -f "node src/index.js" 2>/dev/null || true
+  sudo fuser -k 3001/tcp 2>/dev/null || true
+  pkill -9 -f "src/index.js" 2>/dev/null || true
   sleep 1
   sudo -u boxd bash -c "cd '$APP_DIR' && nohup bash -c 'while true; do $NODE_BIN src/index.js >> void-x.log 2>&1; echo \"[VOID-X] exited, restarting in 5s\" >> void-x.log; sleep 5; done' >/dev/null 2>&1 &"
   sleep 2
