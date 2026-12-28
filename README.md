@@ -63,32 +63,22 @@ Copy `.env.example` to `.env` to override defaults:
 
 Bot folder on VPS: `/home/boxd/VPS/VOID-X`
 
-One-time setup (systemd service):
-
-```bash
-sudo cp /home/boxd/VPS/VOID-X/deploy/void-x.service /etc/systemd/system/void-x.service
-sudo systemctl daemon-reload
-sudo systemctl enable --now void-x
-sudo systemctl status void-x --no-pager
-```
-
-Every future update (pull + restart + logs):
+One command fixes everything, pulls the latest code, sets up auto-restart (systemd) and starts the bot non-stop in the background:
 
 ```bash
 bash /home/boxd/VPS/VOID-X/deploy/update.sh
 ```
 
-Or manually:
+Run the exact same command for every future update — it does `git pull` → fixes `boxd` ownership → installs/enables `void-x.service` (`Restart=always`) → restarts the bot → shows status and logs. No PM2 or manual `nohup` needed.
+
+Manual alternative:
 
 ```bash
 cd /home/boxd/VPS/VOID-X
 git pull --ff-only origin main
 npm install --omit=dev          # only needed when dependencies change
-sudo systemctl restart void-x   # systemd
-# or without systemd:
-pkill -f "node src/index.js" 2>/dev/null || true
-sudo -u boxd bash -c 'cd /home/boxd/VPS/VOID-X && nohup node src/index.js > void-x.log 2>&1 &'
-tail -n 30 /home/boxd/VPS/VOID-X/void-x.log
+sudo systemctl restart void-x
+journalctl -u void-x -n 30 --no-pager
 ```
 
 `data/` is gitignored, so pulling updates will not remove the VPS WhatsApp session. If `data/voidx-session.db` is missing, start the bot and scan the QR once.
