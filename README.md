@@ -93,6 +93,20 @@ tail -n 30 /home/boxd/VPS/VOID-X/void-x.log
 
 `data/` is gitignored, so pulling updates will not remove the VPS WhatsApp session. If `data/voidx-session.db` is missing, start the bot and scan the QR once.
 
+### Troubleshooting
+
+- **Requires Node.js >= 22.13** (`node:sqlite` / Baileys 7). On Ubuntu:
+  ```bash
+  curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+  apt-get install -y nodejs
+  node -v   # v22.x or newer
+  ```
+- **`void-x.log: Permission denied`**: the log file was created by root. Fix ownership:
+  ```bash
+  chown -R boxd:boxd /home/boxd/VPS/VOID-X
+  ```
+- **Check logs:** `journalctl -u void-x -n 50 --no-pager` (systemd) or `tail -n 50 /home/boxd/VPS/VOID-X/void-x.log` (nohup).
+
 ## Tests
 
 ```powershell
