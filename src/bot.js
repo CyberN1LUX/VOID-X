@@ -252,15 +252,16 @@ export class VoidXBot {
     }
 
     const { text } = extractText(msg);
-    this.logger.info({ jid, text: text?.slice(0, 120) }, 'Incoming message');
+    const trimmed = String(text || '').trim();
+    // Only respond to dot-prefixed commands; plain messages are ignored.
+    if (!trimmed.startsWith('.')) return;
+
+    this.logger.info({ jid, text: trimmed.slice(0, 120) }, 'Command received');
 
     try {
-      // Greeting + identity + version + command menu on every message.
+      // Brief greeting + identity + version on commands only.
       await this._sendText(jid, introMessage(this.library.stats()), msg);
       await delay(200);
-
-      const trimmed = String(text || '').trim();
-      if (!trimmed.startsWith('.')) return;
 
       const [commandRaw, ...args] = trimmed.split(/\s+/);
       const command = commandRaw.toLowerCase();
