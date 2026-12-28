@@ -1,0 +1,17 @@
+[Unit]
+Description=VOID-X WhatsApp Bot by N1LUX
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=boxd
+WorkingDirectory=/home/boxd/VPS/VOID-X
+ExecStart=/usr/bin/node src/index.js
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
