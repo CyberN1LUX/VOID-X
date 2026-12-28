@@ -35,10 +35,10 @@ function findFirstExistingDir(candidates) {
 export const BOT = Object.freeze({
   name: 'VOID-X',
   creator: 'N1LUX',
-  version: '1.0.0',
-  buildCode: 'VOIDX-V1.0.0-N1LUX',
-  codename: 'First Release',
-  releaseDate: '2026-12-26',
+  version: '1.1.0',
+  buildCode: 'VOIDX-V1.1.0-N1LUX',
+  codename: 'Command-Only Release',
+  releaseDate: '2026-12-28',
 });
 
 export const DATA_DIR = resolvePath(process.env.DATA_DIR, BOT_DIR) || path.join(BOT_DIR, 'data');
