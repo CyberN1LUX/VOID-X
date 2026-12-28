@@ -1,8 +1,8 @@
 # VOID-X Bot — by N1LUX
 
-Standalone WhatsApp bot powered by Baileys. Every message receives a short, professional English greeting with creator identity and version/build code, plus a pointer to `.help`. Question paper PDFs are served from the local PYQ library.
+Standalone WhatsApp bot powered by Baileys. Plain chat messages are ignored — the bot replies only to dot-prefixed commands (`.help`, `.class`, `.pyq ...`) with a short, professional English greeting, creator identity and version/build code. Question paper PDFs are served from the local PYQ library.
 
-**Version:** `1.0.0` · **Build:** `VOIDX-V1.0.0-N1LUX` · **Creator:** `N1LUX`
+**Version:** `1.1.0` · **Build:** `VOIDX-V1.1.0-N1LUX` · **Creator:** `N1LUX`
 
 ## Folder layout
 
@@ -30,7 +30,7 @@ npm start
 
 ## Commands
 
-Every incoming message gets a brief hello, `I am VOID-X, a bot by N1LUX`, version/build code and `For all commands and usage, send .help`. Commands:
+Only dot-prefixed commands trigger a reply: a brief hello, `I am VOID-X, a bot by N1LUX`, version/build code and `For all commands and usage, send .help`, followed by the command output. Plain messages (e.g. `Hi`) are ignored. Commands:
 
 | Command | What it does |
 | --- | --- |
@@ -58,6 +58,24 @@ Copy `.env.example` to `.env` to override defaults:
 - `PORT` / `QR_WEB` — QR viewer web page (default `3001`, `true`)
 - `MAX_PDFS_PER_REQUEST` — max PDFs for a single-subject `.pyq` (default `5`)
 - `MAX_ALL_PDFS_PER_REQUEST` — max PDFs for `.pyq <class> <year> all` (default `60`)
+
+## Update on VPS
+
+Bot folder on VPS: `/home/boxd/VPS/VOID-X`
+
+```bash
+cd /home/boxd/VPS/VOID-X
+git pull --ff-only origin main
+npm install --omit=dev          # only needed when dependencies change
+
+# Restart the bot (pick the one you use):
+pm2 restart void-x              # PM2
+sudo systemctl restart void-x  # systemd
+# or without a process manager:
+pkill -f "node src/index.js" && nohup node src/index.js > void-x.log 2>&1 &
+```
+
+`data/` is gitignored, so pulling updates will not remove the VPS WhatsApp session. If `data/voidx-session.db` is missing, start the bot and scan the QR once.
 
 ## Tests
 
